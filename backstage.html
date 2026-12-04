@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Backstage · Andreas Boehler</title>
+  <link rel="preload" href="assets/BricolageGrotesque96pt-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="backstage.css?v=1">
+  <script src="backstage.js?v=1" defer></script>
+</head>
+<body>
+  <header class="gate-header">
+    <a href="index.html" aria-label="Andreas Boehler – Startseite"><img src="assets/mona600_approved_AB_MonaSans600_Weiss.svg" width="166" height="56" alt="Andreas Boehler"></a>
+    <span class="gate-tag"><i></i> PRIVATE SCREENING</span>
+    <a class="gate-back" href="index.html">Zurück zum Studio <span>↗</span></a>
+  </header>
+  <main>
+    <div class="gate-eyebrow"><span>PORTFOLIO / RESTRICTED ACCESS</span><span>FOR YOUR EYES ONLY</span></div>
+    <div class="gate-layout">
+      <section class="gate-story" aria-labelledby="gate-title">
+        <p class="gate-kicker"><span>●</span> Hinter den Kulissen.</p>
+        <h1 id="gate-title">Not every<br>story is <em>public.</em></h1>
+        <p class="gate-intro">Manche Geschichten brauchen<br>den richtigen Rahmen.</p>
+        <div class="gate-secret"><span class="gate-seal" aria-hidden="true">↗</span><div><h2>Streng vertraulich.</h2><p>Diese Projekte sind nicht öffentlich. Einen persönlichen Einblick erhältst du auf Anfrage. Inhalte bitte vertraulich behandeln und nicht weitergeben.</p></div></div>
+      </section>
+      <section class="gate-access" aria-labelledby="access-title">
+        <div class="gate-lock" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><rect x="6" y="14" width="20" height="15" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M10 14V9a6 6 0 0 1 12 0v5" stroke="currentColor" stroke-width="1.5"/><circle cx="16" cy="21" r="1.7" fill="currentColor"/><path d="M16 22v3" stroke="currentColor" stroke-width="1.5"/></svg></div>
+        <p class="gate-access-label">DEIN ZUGANG ZUM PORTFOLIO</p>
+        <h2 id="access-title">Say the<br> magic word.</h2>
+        <form id="magic-form" action="/api/backstage/login" method="post">
+          <label for="magic-word">Dein Magic Word</label>
+          <div class="gate-input"><input id="magic-word" type="password" name="password" placeholder="Das bleibt unter uns." autocomplete="current-password" required aria-describedby="gate-message"><button id="show-word" type="button" aria-label="Passwort anzeigen" aria-pressed="false">Zeigen</button></div>
+          <p id="gate-message" role="status" aria-live="polite"></p>
+          <button class="gate-submit" type="submit"><span>Vorhang auf</span><span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="gate-request">Noch kein Magic Word?<br><a href="contact.html#briefing">Persönlichen Zugang anfragen <span>↗</span></a></p>
+        <p class="gate-session">Ein Zugang. Ein persönlicher Einblick.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="gate-footer"><span>ANDREAS BOEHLER STUDIO</span><span>Gute Geschichten sind es wert, geteilt zu werden.<br>Mit den richtigen Menschen.</span><a href="datenschutz.html">Datenschutz ↗</a></footer>
+  <div class="gate-welcome" hidden role="status"><span>ACCESS GRANTED</span><p>Du bist<br><em>backstage.</em></p><span>Der Vorhang geht auf.</span></div>
+</body>
+</html>

@@ -72,6 +72,7 @@ jobs:
           mkdir -p _production-site
           git archive --format=tar HEAD | tar -xf - -C _production-site
           python .github/scripts/prepare_production.py _production-site
+          cp _production-site/.github/deploy-root/.htaccess .github/deploy-root/.htaccess
           rm -rf _production-site/.github
           rm -f _production-site/README.md _production-site/CHANGELOG.md _production-site/VERSION
 
@@ -80,6 +81,21 @@ jobs:
         run: |
           set -euo pipefail
           find _production-site -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Test private portfolio before deployment
+        shell: bash
+        env:
+          STUDIO_MAGIC_WORD: ${{ secrets.STUDIO_MAGIC_WORD }}
+        run: |
+          set -euo pipefail
+          php -S 127.0.0.1:8898 -t _production-site .github/scripts/backstage_router.php > /tmp/backstage-test.log 2>&1 &
+          test_pid=$!
+          trap 'kill "$test_pid"' EXIT
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS http://127.0.0.1:8898/backstage.html > /dev/null; then break; fi
+            sleep 1
+          done
+          node .github/scripts/test_backstage.mjs http://127.0.0.1:8898
 
       - name: Sync website to production folder
         id: ftp-sync

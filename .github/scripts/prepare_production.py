@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from prepare_backstage import prepare_backstage
 
 
 ALLOWED_PROJECTS = {
@@ -56,6 +57,7 @@ def main() -> None:
             html_path.unlink()
 
     curate_works_page(root / "works.html")
+    prepare_backstage(root, ALLOWED_PROJECTS)
 
 
 if __name__ == "__main__":
