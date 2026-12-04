@@ -13,12 +13,19 @@ header('Vary: Cookie');
 $path = strtolower(rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/'));
 $path = preg_replace('#^/andreasboehlerportfolio(?=/|$)#', '', $path);
 if ($path === '' || $path === '/') $path = '/index.html';
+$directMedia = $path === '/backstage.php' && isset($_GET['media']) && is_string($_GET['media']);
+if ($directMedia) $path = strtolower($_GET['media']);
 if (str_contains($path, '..') || str_contains($path, '\\') || str_contains($path, "\0")) { http_response_code(404); exit; }
 $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 session_name('studio_backstage');
 ini_set('session.use_strict_mode', '1');
 session_set_cookie_params(['lifetime'=>0,'path'=>'/','secure'=>$secure,'httponly'=>true,'samesite'=>'Strict']);
 session_start();
+// Reassert private cache policy after PHP's session cache limiter.
+header('Cache-Control: private, no-store, max-age=0, must-revalidate');
+header('CDN-Cache-Control: no-store');
+header('Surrogate-Control: no-store');
+header('X-LiteSpeed-Cache-Control: no-cache');
 $unlocked = ($_SESSION['backstage_until'] ?? 0) > time();
 $method = $_SERVER['REQUEST_METHOD'];
 $pages = $manifest['pages'];
@@ -64,7 +71,9 @@ if (str_starts_with($path, '/api/backstage/')) {
 if (!in_array($method,['GET','HEAD'],true)) {header('Allow: GET, HEAD');http_response_code(405);exit;}
 if ($isPage || $isMedia || $path==='/backstage.html') header('X-Robots-Tag: noindex, nofollow, noarchive');
 if ($isMedia) {
-    if (!$unlocked) {http_response_code(401);exit;}
+    // Static-looking URLs never serve private bytes, even after authentication.
+    // The .php endpoint bypasses image-extension caching at the edge.
+    if (!$directMedia || !$unlocked) {http_response_code(401);exit;}
     $file=$private.$path;
     if (!is_file($file)) {http_response_code(404);exit;}
     session_write_close();
@@ -95,6 +104,12 @@ if (!$unlocked && $path!=='/backstage.html') {
     foreach($media as $image) $html=str_replace(["https://andreasboehler.com$image",ltrim($image,'/')],'assets/videos/hero-cinematic-scroll-poster.jpg',$html);
     $names=implode('|',array_map(static fn($p)=>preg_quote(ltrim($p,'/'),'#'),array_filter($pages,static fn($p)=>$p!=='/works.html')));
     $html=preg_replace('#<a\b[^>]*href="(?:'.$names.')"[^>]*>.*?</a>#s','<a href="works.html">Portfolio · Zugang anfragen ↗</a>',$html);
+}
+if ($unlocked) {
+    foreach($media as $image) {
+        $url='/backstage.php?media='.rawurlencode($image);
+        $html=str_replace(["https://andreasboehler.com$image",ltrim($image,'/')],$url,$html);
+    }
 }
 if($unlocked && $isPage) $html=str_replace('</body>','<form method="post" id="backstage-exit" style="position:fixed;right:20px;bottom:20px;z-index:1000"><button type="submit" style="border:1px solid #ff782f80;border-radius:30px;background:#151513;color:#f1eee8;padding:12px 18px;font:12px Arial;cursor:pointer">↗ Backstage verlassen</button></form><script src="/backstage-exit.js?v=1"></script></body>',$html);
 session_write_close();

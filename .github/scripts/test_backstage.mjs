@@ -22,11 +22,15 @@ if(origin.startsWith('https:'))assert(cookies.at(-1).toLowerCase().includes('sec
 const authorized={headers:{Cookie:cookie}};
 response=await req('/works.html',authorized);let works=await response.text();assert.equal((works.match(/class="redox-project-card\b/g)||[]).length,8);assert(works.includes('Backstage verlassen'));assert(response.headers.get('cache-control').includes('no-store'));
 assert((await (await req('/voltron-nevera-tv-werbespot.html',authorized)).text()).includes('Jan Reiff'));
-assert.equal((await req('/assets/cases/voltron-nevera-tv-werbespot/still-01.webp',authorized)).status,200);
-assert.equal((await req('/assets/cases/voltron-nevera-tv-werbespot/still-01.webp',{headers:{...authorized.headers,Range:'bytes=0-9'}})).status,206);
+assert.equal((await req('/assets/cases/voltron-nevera-tv-werbespot/still-01.webp',authorized)).status,401);
+const privateImage='/backstage.php?media='+encodeURIComponent('/assets/cases/voltron-nevera-tv-werbespot/still-01.webp');
+assert.equal((await req(privateImage,authorized)).status,200);
+assert.equal((await req(privateImage,{headers:{...authorized.headers,Range:'bytes=0-9'}})).status,206);
 assert.equal((await req('/assets/cases/evia-msd/still-01.webp',authorized)).status,404);
 assert.equal((await req('/services.html')).status,200);assert.equal((await req('/contact.html')).status,200);
 response=await req('/api/backstage/logout',{method:'POST',headers:{Origin:origin,Cookie:cookie}});assert.equal(response.status,200);
 assert.equal((await req('/assets/cases/voltron-nevera-tv-werbespot/still-01.webp',authorized)).status,401);
+assert.equal((await req(privateImage,authorized)).status,401);
+assert.equal((await req(privateImage)).status,401);
 let sitemap=await (await req('/sitemap.xml')).text();assert(!sitemap.includes('voltron-nevera-tv-werbespot.html'));
 console.log('PASS: PHP portfolio access, media protection, physical URLs, safe redirects, private originals, eight cases, credits, EVIA exclusion, logout and sitemap.');
