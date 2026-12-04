@@ -100,7 +100,7 @@ else $file=($isPage ? $private : $root).$path;
 if (!is_file($file) || !in_array(pathinfo($file,PATHINFO_EXTENSION),['html','txt'],true)) {http_response_code(404);exit;}
 $html=file_get_contents($file);
 if (!$unlocked && $path!=='/backstage.html') {
-    $html=preg_replace('#<section\b[^>]*class="alien-works"[^>]*>.*?</section>#s', '<section class="alien-works" style="padding:90px 6vw"><span style="color:#ff782f">PRIVATE SCREENING / ZUGANG AUF ANFRAGE</span><h2 style="font-size:clamp(36px,6vw,80px);margin:24px 0">Not every story is public.</h2><p>Streng vertraulich. Ein persönlicher Einblick in meine Projekte.</p><a href="works.html" style="display:inline-block;margin-top:24px;border-bottom:1px solid;padding-bottom:8px">Say the magic word ↗</a></section>',$html);
+    $html=preg_replace_callback('#(<section\b[^>]*class="alien-works"[^>]*>\s*<header\b[^>]*>.*?</header>).*?</section>#s', static fn($match) => $match[1].'<div class="backstage-home-access"><p>Streng vertraulich. Ein persönlicher Einblick in meine Projekte – Zugang auf Anfrage.</p><a href="works.html" style="display:inline-block;margin-top:24px;border-bottom:1px solid;padding-bottom:8px">Say the magic word ↗</a></div></section>', $html);
     foreach($media as $image) $html=str_replace(["https://andreasboehler.com$image",ltrim($image,'/')],'assets/videos/hero-cinematic-scroll-poster.jpg',$html);
     $names=implode('|',array_map(static fn($p)=>preg_quote(ltrim($p,'/'),'#'),array_filter($pages,static fn($p)=>$p!=='/works.html')));
     $html=preg_replace('#<a\b[^>]*href="(?:'.$names.')"[^>]*>.*?</a>#s','<a href="works.html">Portfolio · Zugang anfragen ↗</a>',$html);
