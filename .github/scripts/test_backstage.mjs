@@ -15,6 +15,8 @@ for(const path of ['/evia-msd.html','/assets/cases/evia-msd/still-01.webp']) ass
 let home=await (await req('/')).text();assert(!home.includes('assets/cases/'));assert(home.includes('Say the magic word'));
 const homeWorks=home.match(/<section\b[^>]*class="alien-works"[^>]*>[\s\S]*?<\/section>/)?.[0];
 assert(homeWorks?.includes('Featured work'));assert(homeWorks?.includes('Restricted Access'));assert(!homeWorks?.includes('Not every story is public.'));assert(!homeWorks?.includes('<img'));
+assert(homeWorks?.includes('<h2 id="homeWorksTitle">Arbeiten, die Haltung und Handwerk verbinden.</h2>'));
+assert(homeWorks.indexOf('id="homeWorksTitle"')<homeWorks.indexOf('class="backstage-access-label"'));
 const login=(password,next='/works.html',extra={})=>req('/api/backstage/login',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...extra},body:JSON.stringify({password,next})});
 assert.equal((await login('wrong')).status,401);
 assert.equal((await login(magicWord,'/works.html',{Origin:'https://example.org'})).status,403);
